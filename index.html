@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Revisão VSIS</title>
-<meta name="claude:search" content="Site de estudo em português sobre Vigilância e Sistemas de Informação em Saúde do SUS, com sínteses por sistema, 49 questões objetivas comentadas (múltipla escolha, certo ou errado e relacione as colunas) e um simulado de 20 questões. Tema escuro com triângulo turquesa e ilustrações do Zé Gotinha com sistemas digitais. Também chamado de revisão para prova ou banco de questões sobre SIM, SINASC, SINAN, SIH, SIA, CNES, SISAB, Sisvan e Vigitel.">
+<meta name="claude:search" content="Site de estudo em português sobre Vigilância e Sistemas de Informação em Saúde do SUS, com sínteses por sistema, 49 questões objetivas comentadas (múltipla escolha, certo ou errado e relacione as colunas) um simulado de 20 questões, além de uma aba com o essencial dos artigos e um simulado de 20 questões sobre eles. Tema escuro com triângulo turquesa e ilustrações do Zé Gotinha com sistemas digitais. Também chamado de revisão para prova ou banco de questões sobre SIM, SINASC, SINAN, SIH, SIA, CNES, SISAB, Sisvan e Vigitel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,6 +21,8 @@
     <a href="#sinteses" data-v="sinteses">Sínteses</a>
     <a href="#questoes" data-v="questoes">Questões</a>
     <a href="#simulado" data-v="simulado">Simulado</a>
+    <a href="#artigos" data-v="artigos">Artigos</a>
+    <a href="#simulado-artigos" data-v="simulado-artigos">Simulado dos artigos</a>
   </nav>
 </header>
 
@@ -31,7 +33,7 @@
       <div class="hero-txt">
         <p class="kicker">Bacharelado em Saúde Coletiva · revisão para a prova</p>
         <h1>Vigilância e Sistemas de Informação em Saúde</h1>
-        <p class="lead">O básico de cada sistema do SUS que um sanitarista precisa saber: <b>sínteses</b>, <b>49 questões comentadas</b> e um <b>simulado de 20</b>, como na prova.</p>
+        <p class="lead">O básico de cada sistema do SUS que um sanitarista precisa saber: <b>sínteses</b>, <b>49 questões comentadas</b> e um <b>simulado de 20</b>, como na prova. Depois, o essencial dos <b>artigos</b> e um <b>simulado só sobre eles</b>.</p>
         <div class="cta">
           <a class="btn" href="#simulado">Fazer o simulado</a>
           <a class="btn ghost" href="#sinteses">Ler as sínteses</a>
@@ -75,6 +77,23 @@
       <div id="s-body"></div>
     </div>
   </section>
+
+  <!-- ARTIGOS -->
+  <section class="view" id="v-artigos" hidden>
+    <div class="banner"><div><h2>O essencial dos artigos</h2><p class="lead2">As informações mais importantes de cada texto da disciplina, organizadas por sistema.</p></div><div class="ban-pic" id="pic-art"></div></div>
+    <div class="band">
+      <div class="chips" id="art-chips"></div>
+      <div id="art-body"></div>
+    </div>
+  </section>
+
+  <!-- SIMULADO DOS ARTIGOS -->
+  <section class="view" id="v-simulado-artigos" hidden>
+    <div class="banner"><div><h2>Simulado dos artigos: 20 questões</h2><p class="lead2" id="sa-status">Só o que os artigos trazem de mais importante sobre cada sistema.</p></div><div class="ban-pic" id="pic-simart"></div></div>
+    <div class="band">
+      <div id="sa-body"></div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
@@ -82,6 +101,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="artigos.js"></script>
 <script src="scenes.js"></script>
 <script src="app.js"></script>
 </body>
