@@ -1,5 +1,7 @@
 {
 const $ = s => document.querySelector(s);
+/* questões dos artigos entram no fim da lista (não mudam os índices já salvos) */
+QART.forEach(q => QUESTOES.push(Object.assign({ art: true }, q)));
 const temaById = Object.fromEntries(TEMAS.map(t => [t.id, t]));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const NIVEL = { b: "Básico", a: "Aprofundado" };
@@ -16,6 +18,8 @@ $("#pic-hero").innerHTML = SCENES.hero();
 $("#pic-sint").innerHTML = SCENES.tablet();
 $("#pic-quiz").innerHTML = SCENES.quiz();
 $("#pic-prova").innerHTML = SCENES.prova();
+$("#pic-art").innerHTML = SCENES.tablet().replace(/(glow|halo|scr)S/g, "$1A");
+$("#pic-simart").innerHTML = SCENES.prova().replace(/(glow|halo|scr)P/g, "$1B");
 
 /* embaralhamento estável das alternativas (certo/errado fica fixo) */
 function rng(seed){ return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
@@ -24,7 +28,7 @@ const ORDER = QUESTOES.map((q, i) => q.tipo === "ce" ? [0, 1] : shuffle(q.o.map(
 const letra = (q, pos) => q.tipo === "ce" ? ["C", "E"][pos] : "ABCDE"[pos];
 
 /* ---------- rotas ---------- */
-const VIEWS = ["inicio", "sinteses", "questoes", "simulado"];
+const VIEWS = ["inicio", "sinteses", "questoes", "simulado", "artigos", "simulado-artigos"];
 function route(){
   const h = location.hash.slice(1);
   const v = VIEWS.includes(h) ? h : "inicio";
@@ -33,7 +37,9 @@ function route(){
   if (v === "inicio") renderHome();
   if (v === "sinteses") renderSint();
   if (v === "questoes") renderQ();
-  if (v === "simulado") renderSim();
+  if (v === "simulado") SIM.geral.render();
+  if (v === "artigos") renderArt();
+  if (v === "simulado-artigos") SIM.art.render();
   window.scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
@@ -42,7 +48,7 @@ addEventListener("hashchange", route);
 let qAns = store.get("vsis2-q", {});
 function renderHome(){
   $("#tema-cards").innerHTML = TEMAS.map(t => {
-    const idx = QUESTOES.map((q, i) => i).filter(i => QUESTOES[i].t === t.id);
+    const idx = QUESTOES.map((q, i) => i).filter(i => QUESTOES[i].t === t.id && !QUESTOES[i].art);
     const feitas = idx.filter(i => qAns[i] !== undefined).length;
     const nb = idx.filter(i => QUESTOES[i].n === "b").length;
     return `<article class="tcard">
@@ -109,7 +115,7 @@ function renderQ(){
   $("#q-chips").innerHTML = chips(qSel);
   $("#q-lv").innerHTML = [["todos", "Todos os níveis"], ["b", "Básico"], ["a", "Aprofundado"]]
     .map(([id, n]) => `<button class="chip ${lvSel === id ? "on" : ""}" data-lv="${id}">${n}</button>`).join("");
-  const idx = QUESTOES.map((q, i) => i).filter(i => (qSel === "todos" || QUESTOES[i].t === qSel) && (lvSel === "todos" || QUESTOES[i].n === lvSel));
+  const idx = QUESTOES.map((q, i) => i).filter(i => !QUESTOES[i].art && (qSel === "todos" || QUESTOES[i].t === qSel) && (lvSel === "todos" || QUESTOES[i].n === lvSel));
   $("#q-list").innerHTML = idx.length ? idx.map((i, n) => qCard(i, n + 1, qAns[i], qAns[i] !== undefined, "q")).join("") : '<p class="note">Nenhuma questão com esse filtro.</p>';
   const feitas = idx.filter(i => qAns[i] !== undefined);
   const acertos = feitas.filter(i => qAns[i] === QUESTOES[i].c).length;
@@ -131,85 +137,108 @@ $("#q-reset").addEventListener("click", e => {
   qAns = {}; store.set("vsis2-q", qAns); resetArm = false; e.target.textContent = "Apagar minhas respostas"; renderQ();
 });
 
-/* ---------- simulado ---------- */
-const SIM_IDX = QUESTOES.map((q, i) => i).filter(i => QUESTOES[i].sim);
-const N = SIM_IDX.length;
-let sim = store.get("vsis2-sim", null);
-if (sim && !sim.ordem.every(i => QUESTOES[i] && QUESTOES[i].sim)) sim = null;
-let timer = null;
+/* ---------- artigos ---------- */
+let artSel = "todos";
+function renderArt(){
+  const ids = ARTIGOS.map(a => a.id);
+  $("#art-chips").innerHTML = [["todos", "Todos"], ...ids.map(id => [id, temaById[id].curto])]
+    .map(([id, n]) => `<button class="chip ${artSel === id ? "on" : ""}" data-id="${id}">${esc(n)}</button>`).join("");
+  const lista = artSel === "todos" ? ARTIGOS : ARTIGOS.filter(a => a.id === artSel);
+  $("#art-body").innerHTML = lista.map(a => `<article class="sint">
+    <div class="qh" style="display:flex;gap:8px;margin-bottom:10px"><span class="pill hi">${esc(temaById[a.id].curto)}</span></div>
+    <h3>${esc(a.titulo)}</h3>
+    <p class="ementa" style="font-size:15.5px;color:#dfe7e7">${a.ideia}</p>
+    <dl>${a.pontos.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>
+  </article>`).join("") + `<div class="finish"><a class="btn" href="#simulado-artigos">Fazer o simulado dos artigos</a></div>`;
+}
+$("#art-chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; artSel = b.dataset.id; renderArt(); });
+
+/* ---------- simulados (geral e dos artigos) ---------- */
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-const saveSim = () => store.set("vsis2-sim", sim);
-function startSim(){ sim = { ordem: shuffle(SIM_IDX, rng(Date.now() % 100000)), ans: {}, ini: Date.now(), fim: null }; saveSim(); renderSim(); window.scrollTo(0, 0); }
-function tick(){
-  clearInterval(timer);
-  if (!sim || sim.fim) return;
-  const upd = () => { $("#s-status").textContent = `${Object.keys(sim.ans).length}/${N} respondidas · ${fmt(Date.now() - sim.ini)}`; };
-  upd(); timer = setInterval(upd, 1000);
-}
-function renderSim(){
-  clearInterval(timer);
-  const body = $("#s-body");
-  if (!sim){
-    const dist = TEMAS.map(t => { const n = SIM_IDX.filter(i => QUESTOES[i].t === t.id).length; return n ? `<span class="pill">${esc(t.curto)}: ${n}</span>` : ""; }).join("");
-    $("#s-status").textContent = "As mais prováveis de cair, com gabarito só no final.";
-    body.innerHTML = `<div class="intro">
-      <h3>Como na prova: ${N} questões objetivas</h3>
-      <ul><li>Questões escolhidas entre as que mais podem ser cobradas, com mais peso para os sistemas centrais da ementa.</li>
-      <li>Mistura de múltipla escolha, certo ou errado e relacione as colunas, nos níveis básico e aprofundado.</li>
-      <li>Você só vê o gabarito e os comentários quando clicar em <b>Corrigir simulado</b>. A ordem muda a cada tentativa.</li></ul>
-      <div class="dist">${dist}</div>
-      <button class="btn" id="s-start">Começar simulado</button></div>`;
-    return;
+function makeSim(cfg){
+  const POOL = QUESTOES.map((q, i) => i).filter(cfg.filtro);
+  const N = POOL.length;
+  const body = $(cfg.body), status = $(cfg.status), pre = cfg.prefixo;
+  let sim = store.get(cfg.chave, null);
+  if (sim && !sim.ordem.every(i => POOL.includes(i))) sim = null;
+  let timer = null, endArm = false;
+  const save = () => store.set(cfg.chave, sim);
+  const start = () => { sim = { ordem: cfg.fixa ? POOL.slice() : shuffle(POOL, rng(Date.now() % 100000)), ans: {}, ini: Date.now(), fim: null }; save(); render(); window.scrollTo(0, 0); };
+  function tick(){
+    clearInterval(timer);
+    if (!sim || sim.fim) return;
+    const upd = () => { status.textContent = `${Object.keys(sim.ans).length}/${N} respondidas · ${fmt(Date.now() - sim.ini)}`; };
+    upd(); timer = setInterval(upd, 1000);
   }
-  const done = !!sim.fim;
-  const nav = sim.ordem.map((i, n) => {
-    let c = sim.ans[i] !== undefined ? "done" : "";
-    if (done) c = sim.ans[i] === QUESTOES[i].c ? "ok" : "bad";
-    return `<a href="#simulado" class="${c}" data-jump="${n + 1}">${n + 1}</a>`;
-  }).join("");
-  let res = "";
-  if (done){
-    const ac = sim.ordem.filter(i => sim.ans[i] === QUESTOES[i].c).length;
-    const rows = TEMAS.map(t => {
-      const its = sim.ordem.filter(i => QUESTOES[i].t === t.id); if (!its.length) return "";
-      const a = its.filter(i => sim.ans[i] === QUESTOES[i].c).length;
-      return `<div class="row"><span>${esc(t.curto)}</span><div class="prog"><i style="width:${a / its.length * 100}%"></i></div><b>${a}/${its.length}</b></div>`;
+  function render(){
+    clearInterval(timer);
+    if (!sim){
+      const dist = TEMAS.map(t => { const n = POOL.filter(i => QUESTOES[i].t === t.id).length; return n ? `<span class="pill">${esc(t.curto)}: ${n}</span>` : ""; }).join("");
+      status.textContent = cfg.sub;
+      body.innerHTML = `<div class="intro"><h3>${N} questões objetivas</h3><ul>${cfg.intro}
+        <li>Mistura de múltipla escolha e certo ou errado. O gabarito e os comentários só aparecem quando você clicar em <b>Corrigir simulado</b>. ${cfg.fixa ? "As questões seguem a ordem dos artigos." : "A ordem muda a cada tentativa."}</li></ul>
+        <div class="dist">${dist}</div><button class="btn" data-act="start">Começar simulado</button></div>`;
+      return;
+    }
+    const done = !!sim.fim;
+    const nav = sim.ordem.map((i, n) => {
+      let c = sim.ans[i] !== undefined ? "done" : "";
+      if (done) c = sim.ans[i] === QUESTOES[i].c ? "ok" : "bad";
+      return `<a href="#${cfg.hash}" class="${c}" data-jump="${n + 1}">${n + 1}</a>`;
     }).join("");
-    const nota = (ac / N * 10).toFixed(1).replace(".", ",");
-    res = `<div class="result"><div class="big">${ac}/${N}</div>
-      <p style="margin:8px 0 0">Nota equivalente: <b>${nota}</b> de 10 · tempo ${fmt(sim.fim - sim.ini)}. ${ac / N >= .7 ? "Acima da média 7,0." : "Abaixo da média 7,0: revise os sistemas com menos acertos."}</p>
-      <div class="rows">${rows}</div>
-      <div class="finish"><button class="btn" id="s-again">Refazer simulado</button><a class="btn ghost" href="#sinteses">Revisar sínteses</a></div></div>`;
-    $("#s-status").textContent = `Corrigido: ${ac}/${N}`;
-  }
-  const qs = sim.ordem.map((i, n) => qCard(i, n + 1, sim.ans[i], done, "s")).join("");
-  const falta = N - Object.keys(sim.ans).length;
-  const fim = done ? "" : `<div class="finish"><button class="btn" id="s-end">Corrigir simulado</button>
-    <span class="note" id="s-warn">${falta ? `Faltam ${falta} questões.` : "Todas respondidas."}</span>
-    <button class="btn ghost" id="s-quit">Recomeçar do zero</button></div>`;
-  body.innerHTML = res + `<nav class="navq" aria-label="Ir para a questão">${nav}</nav>` + qs + fim;
-  tick();
-}
-let endArm = false;
-$("#s-body").addEventListener("click", e => {
-  const t = e.target;
-  if (t.id === "s-start" || t.id === "s-again" || t.id === "s-quit"){ startSim(); return; }
-  const j = t.closest("[data-jump]");
-  if (j){ e.preventDefault(); document.getElementById("s-" + j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
-  if (t.id === "s-end"){
+    let res = "";
+    if (done){
+      const ac = sim.ordem.filter(i => sim.ans[i] === QUESTOES[i].c).length;
+      const rows = TEMAS.map(t => {
+        const its = sim.ordem.filter(i => QUESTOES[i].t === t.id); if (!its.length) return "";
+        const a = its.filter(i => sim.ans[i] === QUESTOES[i].c).length;
+        return `<div class="row"><span>${esc(t.curto)}</span><div class="prog"><i style="width:${a / its.length * 100}%"></i></div><b>${a}/${its.length}</b></div>`;
+      }).join("");
+      const nota = (ac / N * 10).toFixed(1).replace(".", ",");
+      res = `<div class="result"><div class="big">${ac}/${N}</div>
+        <p style="margin:8px 0 0">Nota equivalente: <b>${nota}</b> de 10 · tempo ${fmt(sim.fim - sim.ini)}. ${ac / N >= .7 ? "Acima da média 7,0." : "Abaixo da média 7,0: revise os temas com menos acertos."}</p>
+        <div class="rows">${rows}</div>
+        <div class="finish"><button class="btn" data-act="start">Refazer simulado</button><a class="btn ghost" href="#${cfg.revisar}">${cfg.revisarTxt}</a></div></div>`;
+      status.textContent = `Corrigido: ${ac}/${N}`;
+    }
+    const qs = sim.ordem.map((i, n) => qCard(i, n + 1, sim.ans[i], done, pre)).join("");
     const falta = N - Object.keys(sim.ans).length;
-    if (falta && !endArm){ endArm = true; $("#s-warn").textContent = `Ainda faltam ${falta}. Clique de novo para corrigir assim mesmo.`; return; }
-    endArm = false; sim.fim = Date.now(); saveSim(); renderSim(); window.scrollTo(0, 0); return;
+    const fim = done ? "" : `<div class="finish"><button class="btn" data-act="end">Corrigir simulado</button>
+      <span class="note" data-warn>${falta ? `Faltam ${falta} questões.` : "Todas respondidas."}</span>
+      <button class="btn ghost" data-act="start">Recomeçar do zero</button></div>`;
+    body.innerHTML = res + `<nav class="navq" aria-label="Ir para a questão">${nav}</nav>` + qs + fim;
+    tick();
   }
-  const b = t.closest(".opt");
-  if (b && !b.disabled && sim && !sim.fim){
-    sim.ans[b.dataset.q] = +b.dataset.k; saveSim(); endArm = false;
-    b.closest(".opts").querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o === b));
-    const n = Object.keys(sim.ans).length;
-    const nv = document.querySelectorAll(".navq a")[sim.ordem.indexOf(+b.dataset.q)]; if (nv) nv.classList.add("done");
-    const w = $("#s-warn"); if (w) w.textContent = n < N ? `Faltam ${N - n} questões.` : "Todas respondidas.";
-  }
-});
+  body.addEventListener("click", e => {
+    const t = e.target, act = t.closest("[data-act]")?.dataset.act;
+    if (act === "start"){ start(); return; }
+    const j = t.closest("[data-jump]");
+    if (j){ e.preventDefault(); document.getElementById(pre + "-" + j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
+    const warn = body.querySelector("[data-warn]");
+    if (act === "end"){
+      const falta = N - Object.keys(sim.ans).length;
+      if (falta && !endArm){ endArm = true; warn.textContent = `Ainda faltam ${falta}. Clique de novo para corrigir assim mesmo.`; return; }
+      endArm = false; sim.fim = Date.now(); save(); render(); window.scrollTo(0, 0); return;
+    }
+    const b = t.closest(".opt");
+    if (b && !b.disabled && sim && !sim.fim){
+      sim.ans[b.dataset.q] = +b.dataset.k; save(); endArm = false;
+      b.closest(".opts").querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o === b));
+      const n = Object.keys(sim.ans).length;
+      const nv = body.querySelectorAll(".navq a")[sim.ordem.indexOf(+b.dataset.q)]; if (nv) nv.classList.add("done");
+      if (warn) warn.textContent = n < N ? `Faltam ${N - n} questões.` : "Todas respondidas.";
+    }
+  });
+  return { render };
+}
+const SIM = {
+  geral: makeSim({ filtro: i => QUESTOES[i].sim && !QUESTOES[i].art, chave: "vsis2-sim", body: "#s-body", status: "#s-status", prefixo: "s", hash: "simulado",
+    sub: "As mais prováveis de cair, com gabarito só no final.", revisar: "sinteses", revisarTxt: "Revisar sínteses",
+    intro: "<li>Questões escolhidas entre as que mais podem ser cobradas, com mais peso para os sistemas centrais da ementa. Inclui também relacione as colunas.</li>" }),
+  art: makeSim({ filtro: i => QUESTOES[i].art, chave: "vsis2-simart2", fixa: true, body: "#sa-body", status: "#sa-status", prefixo: "sa", hash: "simulado-artigos",
+    sub: "Só o que os artigos trazem de mais importante sobre cada sistema.", revisar: "artigos", revisarTxt: "Revisar os artigos",
+    intro: "<li>Baseado nas informações mais importantes dos artigos da disciplina, sempre com foco nos sistemas.</li>" })
+};
 
 route();
 }
