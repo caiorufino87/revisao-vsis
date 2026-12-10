@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão VSIS</title>
+<meta name="claude:search" content="Site de estudo em português sobre Vigilância e Sistemas de Informação em Saúde do SUS, com sínteses por sistema, 49 questões objetivas comentadas (múltipla escolha, certo ou errado e relacione as colunas) e um simulado de 20 questões. Tema escuro com triângulo turquesa e ilustrações do Zé Gotinha com sistemas digitais. Também chamado de revisão para prova ou banco de questões sobre SIM, SINASC, SINAN, SIH, SIA, CNES, SISAB, Sisvan e Vigitel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="Início">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="2" width="12" height="18" rx="3" fill="#b0e0e0"/><rect x="2" y="14" width="18" height="12" rx="3" fill="#40a0a0"/><rect x="20" y="14" width="18" height="12" rx="3" fill="#7cc4c4"/><rect x="14" y="20" width="12" height="18" rx="3" fill="#2b7f80"/></svg>
+    <span>Revisão VSIS</span>
+  </a>
+  <nav class="nav" aria-label="Seções">
+    <a href="#inicio" data-v="inicio">Início</a>
+    <a href="#sinteses" data-v="sinteses">Sínteses</a>
+    <a href="#questoes" data-v="questoes">Questões</a>
+    <a href="#simulado" data-v="simulado">Simulado</a>
+  </nav>
+</header>
+
+<main>
+  <!-- INÍCIO -->
+  <section class="view" id="v-inicio">
+    <div class="hero">
+      <div class="hero-txt">
+        <p class="kicker">Bacharelado em Saúde Coletiva · revisão para a prova</p>
+        <h1>Vigilância e Sistemas de Informação em Saúde</h1>
+        <p class="lead">O básico de cada sistema do SUS que um sanitarista precisa saber: <b>sínteses</b>, <b>49 questões comentadas</b> e um <b>simulado de 20</b>, como na prova.</p>
+        <div class="cta">
+          <a class="btn" href="#simulado">Fazer o simulado</a>
+          <a class="btn ghost" href="#sinteses">Ler as sínteses</a>
+        </div>
+      </div>
+      <div class="hero-pic" id="pic-hero"></div>
+    </div>
+    <div class="band">
+      <h2>Sistemas da ementa</h2>
+      <div class="cards" id="tema-cards"></div>
+      <p class="note">O peso indica o que mais deve cair, pelo tempo que a ementa e o cronograma dedicam a cada sistema. As questões têm dois níveis: <b>básico</b> (o que é, instrumento, para que serve) e <b>aprofundado</b> (qualidade dos dados, limitações, usos na gestão).</p>
+    </div>
+    <footer class="credit">Criado por: Caio Rufino</footer>
+  </section>
+
+  <!-- SÍNTESES -->
+  <section class="view" id="v-sinteses" hidden>
+    <div class="banner"><div><h2>Sínteses por sistema</h2><p class="lead2">O que é, instrumento, fluxo, para que serve e limitações. Toque nas perguntas rápidas para revisar.</p></div><div class="ban-pic" id="pic-sint"></div></div>
+    <div class="band">
+      <div class="chips" id="sint-chips"></div>
+      <div id="sint-body"></div>
+    </div>
+  </section>
+
+  <!-- QUESTÕES -->
+  <section class="view" id="v-questoes" hidden>
+    <div class="banner"><div><h2>Banco de questões</h2><p class="lead2">Correção na hora, com comentário. Filtre por sistema e por nível.</p></div><div class="ban-pic" id="pic-quiz"></div></div>
+    <div class="band">
+      <div class="chips" id="q-chips"></div>
+      <div class="chips lv" id="q-lv"></div>
+      <div class="score" id="q-score"></div>
+      <div id="q-list"></div>
+      <button class="btn ghost small" id="q-reset">Apagar minhas respostas</button>
+    </div>
+  </section>
+
+  <!-- SIMULADO -->
+  <section class="view" id="v-simulado" hidden>
+    <div class="banner"><div><h2>Simulado: 20 questões</h2><p class="lead2" id="s-status">As mais prováveis de cair, com gabarito só no final.</p></div><div class="ban-pic" id="pic-prova"></div></div>
+    <div class="band">
+      <div id="s-body"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>As sínteses não substituem as aulas nem a bibliografia indicada pela disciplina.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="scenes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
